@@ -1,3 +1,5 @@
-PitchCore Player Mobile Test 0.2
-Upload de seks filer til eksisterende GitHub Pages repository (samme rod og URL). Bevar 0.1 ZIP som rollback. Samme localStorage-nøgle; eksportér backup inden opdatering.
+PitchCore Player Release Candidate 0.3
+Upload de seks filer til eksisterende GitHub Pages repository (samme rod og URL). Bevar godkendt 0.2 ZIP som rollback. Samme localStorage-nøgle; eksportér backup inden opdatering.
 Mine data: syv testresultater, tre testdatoer, 50 simulerede GPS-pas fra U19-simulationen. Load-index er beregnet med uændret webfunktion simU19RecentGps pr. pas og vises som glidende gennemsnit af op til fem valide pas. Kun Lucas' simulerede rækker og afledte scores medfølger; ikke det øvrige webdatasæt eller ikke-simuleret GPS. Ingen eksisterende udviklingsmål i kilden; opret via Mere → trænersimulation. Video fra eksisterende Back Squat-bibliotek er tilknyttet Barbell Back Squat; øvrige kan tilknyttes i trænersimulation, HTTPS YouTube/Vimeo/MP4. Ekstern afspilning afhænger af udbyder, tilladelser og netværk. Ingen Supabase.
+
+RC 0.3: Validering, beskyttelse mod forældede lokale writes og fejlbevarelse. Ved konflikt: eksportér backup, genindlæs og gentag eventuelle ugemte ændringer. Ingen cloud eller autentifikation.
