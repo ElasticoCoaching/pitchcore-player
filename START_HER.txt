@@ -1,0 +1,30 @@
+PITCHCORE PLAYER MOBILE TEST 0.1 — 03.12.2026
+
+Dette er en selvstændig, lokal mobiltest med Lucas Hessel (fiktiv).
+Ingen Supabase-forbindelse, autentifikation eller reel beskedlevering.
+Brug aldrig rigtige spiller- eller helbredsoplysninger i testversionen.
+
+1. Udpak ZIP-filen.
+2. Åbn index.html i en rigtig browser på computer, ikke i en filfremviser.
+3. For iPhone: læg alle fire webfiler (index.html, manifest.webmanifest,
+   icon-192.png, icon-512.png) i et SEPARAT statisk HTTPS-testsite/repository.
+   Brug ikke det eksisterende Elastico-repository, da det er referenceversionen.
+4. Åbn testwebstedet i Safari. Føj eventuelt til hjemmeskærmen via Del.
+   Installation og almindelig Safari-lagring skal stadig verificeres på telefonen.
+5. I dag → Lower Body Strength: prøv Udført/Ikke udført og Kommentar…
+6. Mere → Skift til trænersimulation: se status/kommentarer og test beskeder.
+7. Mere → Skift til spillersimulation: kontrollér svar, check-in og mentalprofil.
+
+Øvelsesstatus og kommentarer gemmes automatisk lokalt. Kommentaren er
+valgfri, én linje når tom og vokser ved flere linjer. Slet teksten for at
+fjerne kommentaren. Gennemført træning beregnes som alle delelementer udført.
+Tidlig gennemførelse registreres med faktisk dato; planlagt dato bevares.
+
+Lagringsnøgle: pitchcore-player-mobile-test-v01. Den er isoleret fra webplatformen
+og den gamle Elastico Player. Eksport af lokal backup findes under Mere.
+Testresultater, Performance-index og Load-index er ikke tilkoblet her.
+Der er ingen service worker/offlinegaranti. Ingen ændringer i webplatformen.
+
+KONTROL: JavaScript-syntaks og isoleret Chromium-test med simuleret localStorage
+bestået. Full Safari/PWA, virkelig lagring, hosting og Cloud-synkronisering
+udestår. Kun til privat udviklingstest med fiktive data.

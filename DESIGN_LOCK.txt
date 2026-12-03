@@ -1,0 +1,17 @@
+PITCHCORE — PERMANENT UDVIKLINGSPROMPT (supplement, 2.2.10a-dev)
+Design Lock: Bevar eksisterende kompakte æstetik. NO DROPDOWNS: Undgå alle traditionelle dropdown-menuer ved ny og ændret UI. Brug synlige knapper, segmenter, afkrydsningsfelter eller søgbare, synlige lister. Eksisterende dropdowns udfases kontrolleret. Mentalprofil: ét udsagn pr. skærm, svarbokse 1–10, ingen forhåndsvalg.
+Feature Lock: Bevar funktioner; regressionstest ved hver version.
+Data Lock: Bevar eksisterende data, IDs og lagringsnøgler; nye felter additive. Kopier planlægning, ikke registreringer.
+Logic Lock: Bevar verificerede beregningsregler, mentalprofilens otte udsagn og skala. Gennemført træning er ikke fremmøde eller Load-index.
+Privacy Lock: Dataminimering, fiktive data i simulation; ingen nye Cloud-rettigheder eller dataoverførsler uden godkendelse. Klubisolering, rollback, releasekontrol og GDPR-frigivelse er særskilte krav.
+Styrkeprogram: A/B/C og A1/A2 supersæt, navn, dosering, instruktioner; kompakt kalender, fold ud efter behov. Trænerens programbygger uden gennemførelsesfelter; spilleren registrerer udførelse.
+2.2.10b-dev: Styrketræning: automatisk bogstavnummerering (A, B, C; A1/A2 ved supersæt), separate felter for øvelse, belastning, sæt, gentagelser og instruktioner. Synligt afkrydsningsfelt til supersæt; ingen dropdown. Eksisterende doseringer bevares ved redigering; ukendt format vises særskilt. Spillerkalender: tydelig Åbn træningsprogram-knap, også for fremtidige pas. Gennemførelsesregistrering tillades også før planlagt træningsdato; bevar planlagt dato og registrér faktisk dato separat. Pas med registreret gennemførelse skal ikke få ændret øvelsesrækkefølge/indhold/dato på bekostning af historikken; kopiér til nyt pas.
+
+2.2.10c-dev: Player Mobile First. Lys klubtilpasset farvepalette via CSS-tokens (Greve blå som demo), spillertrøje med rygnummer, fast bundnavigation, vandret ugekalender, kompakte kort og synlige valg. No Dropdowns gælder fortsat. Wellness: seks særskilte parametre, ét spørgsmål ad gangen, 1–10 uden forhåndsvalg, én dateret registrering pr. spiller pr. dag, historik uden samlet score. Lokal fiktiv simulation; ingen Cloud-overførsel, ændret fremmøde eller Load-index. Beskeder afventer sikker backend.
+
+
+03.12.2026 — Player Mobile Test 0.1 / pilot supplement
+DESIGN LOCK: Kun Udført og Ikke udført pr. delelement. 11 px tekst; 2 px lodret/5 px vandret padding; 4 px radius; automatisk bredde og højde. Neutral ved ubesvaret; grøn ved udført, rød ved ikke udført. Ingen ekstra gemme- eller afslutningsknapper. Ingen overflødig tekst; ingen dropdowns. Øvelseskommentar pr. delelement: valgfri, én kompakt linje når tom, dynamisk højde, automatisk lagring og mulighed for at slette teksten. Godkendt knapdesign må ikke ændres uden eksplicit godkendelse.
+DATA/LOGIC LOCK: Ubesvaret, udført og ikke udført er forskellige tilstande. Kommentar ændrer ikke status. Planlagt dato og faktisk gennemførelsesdato holdes adskilt; kopiering overfører ikke registreringer.
+PRIVACY LOCK: Separat lokal test med Lucas Hessel (bekræftet fiktiv); ingen rigtige data eller publicering af webarkivet. Pilot kræver serverbaseret autentifikation og autorisation, player isolation, club isolation, tests og godkendelse.
+FEATURE LOCK: Web 2.2.10c-dev bevares uændret; mobilprototype udvikles separat. Integration med Supabase, personlig programtildeling og sikker beskedfunktion afventer.
