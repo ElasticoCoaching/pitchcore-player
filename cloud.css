@@ -3,3 +3,18 @@
 /* RC 0.4b-dev: charcoal/gold, no auth logic changes. */
 :root{color-scheme:dark;--blue:#d9b560;--ink:#f0f3f6;--muted:#b2beca;--border:#485866;--bg:#0d131a;--panel:#141d25;--sub:#1a2530}
 .card{background:var(--panel)}input{background:#18222c;color:var(--ink)}.btn{background:var(--blue);color:#151a20}.btn.ghost{background:var(--sub);color:var(--blue)}
+
+/* Keep Safari autofill readable without modifying login behavior. */
+input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow:0 0 0 1000px #18222c inset;caret-color:#f0f3f6;}
+
+.calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calendar-days{display:flex;gap:5px;margin:10px 0;overflow:auto;padding:3px}
+.calendar-day{flex:1;min-width:36px;min-height:60px;padding:7px 2px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.calendar-day b{display:block;font-size:14px}
+.calendar-day[aria-pressed="true"]{background:var(--blue);color:#151a20;border-color:var(--blue)}
+.calendar-marker{display:block;line-height:1}
+.calendar-selection h3{margin:8px 0}
+.calendar-pass summary{cursor:pointer}
+.calendar-pass summary span{display:block;margin-top:3px}
+.calendar-pass h4{margin:12px 0 4px}
+.calendar-pass p{margin:4px 0 8px}
