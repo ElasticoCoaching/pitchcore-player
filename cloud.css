@@ -18,3 +18,8 @@ input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow
 .calendar-pass summary span{display:block;margin-top:3px}
 .calendar-pass h4{margin:12px 0 4px}
 .calendar-pass p{margin:4px 0 8px}
+
+.exercise-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.exercise-feedback .btn{font-size:11px;padding:2px 5px;border-radius:4px}
+.exercise-feedback [data-value="done"][aria-pressed="true"]{background:#18432c;color:#c0f3cb;border-color:#487e57}
+.exercise-feedback [data-value="skipped"][aria-pressed="true"]{background:#522a2a;color:#ffd2d2;border-color:#9c5356}

@@ -62,6 +62,69 @@ function shiftCalendarDate(date, days){
  return day.toISOString().slice(0,10);
 }
 
+const feedbackLabels = {done:'Udført',skipped:'Ikke udført'};
+
+async function loadFeedback(item,token){
+ const assignment = item.assignment.id;
+ const rows = await readTraining('training_exercise_feedback','assignment_id,exercise_id,status',
+  'assignment_id=eq.'+assignment+'&order=exercise_id',token);
+ const exerciseIds = new Set(item.groups.flatMap(group => group.exercises.map(exercise => exercise.id)));
+ const saved = new Map();
+ for(const row of rows){
+  if(row.assignment_id!==assignment||!exerciseIds.has(row.exercise_id)
+   ||!Object.hasOwn(feedbackLabels,row.status)||saved.has(row.exercise_id)){
+   throw Error('Ugyldig træningsfeedback');
+  }
+  saved.set(row.exercise_id,row.status);
+ }
+ return saved;
+}
+
+function renderFeedback(card,assignment,exercise,feedback){
+ if(!uuid(assignment)||!uuid(exercise)||!feedback)return;
+ const row = document.createElement('div');
+ row.className = 'exercise-feedback';
+ const message = document.createElement('span');
+ message.className = 'muted';
+ message.setAttribute('role','status');
+ const controls = [];
+ function render(){
+  const current = feedback.get(exercise);
+  message.textContent = current ? feedbackLabels[current] : 'Ubesvaret';
+  for(const [button,value] of controls)button.setAttribute('aria-pressed',String(value===current));
+ }
+ for(const [value,label] of Object.entries(feedbackLabels)){
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn ghost';
+  button.textContent = label;
+  button.dataset.value = value;
+  button.addEventListener('click',()=>run(async()=>{
+   if(!row.isConnected||!session||invalidated||value===feedback.get(exercise))return;
+   const token = session.access_token;
+   message.textContent = 'Gemmer…';
+   try{
+    const result = await request('/rest/v1/rpc/pitchcore_set_exercise_feedback',{
+     p_assignment_id:assignment,p_exercise_id:exercise,p_status:value
+    },token);
+    if(result?.status!==value)throw Error('Uventet gemmesvar');
+    if(!row.isConnected||invalidated||session?.access_token!==token)return;
+    feedback.set(exercise,value);
+    render();
+   }catch(error){
+    if(!row.isConnected||invalidated)return;
+    if(error.status===401){await verify();return;}
+    message.textContent = 'Kunne ikke bekræfte ændringen. Prøv igen.';
+   }
+  }));
+  controls.push([button,value]);
+  row.append(button);
+ }
+ row.append(message);
+ card.append(row);
+ render();
+}
+
 function showTraining(results){
  const host = $('training');
  const entries = results.flatMap(({identity,items}) => items.map(item => {
@@ -107,6 +170,7 @@ function showTraining(results){
      const dose = formatTrainingDose(exercise);
      if(dose) add(card,'p',dose,'muted');
      if(exercise.instructions) add(card,'p',exercise.instructions);
+     renderFeedback(card,assignment.id,exercise.id,item.feedback);
     }
    }
   };
@@ -167,7 +231,11 @@ function showTraining(results){
  renderCalendar();
 }
 async function revoke(){const old=session;clearSession();if(!old)return persistenceOK;try{await request('/auth/v1/logout?scope=local',{},old.access_token);return persistenceOK}catch{return false}}
-async function verify(){hideIdentity();if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>({identity,items:await PitchCoreAssignedTraining.load(identity,(t,c,f)=>readTraining(t,c,f,token))})));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}showRows(rows);showTraining(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
+async function verify(){hideIdentity();if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>{
+ const items=await PitchCoreAssignedTraining.load(identity,(t,c,f)=>readTraining(t,c,f,token));
+ for(const item of items)item.feedback=await loadFeedback(item,token);
+ return {identity,items};
+ }));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}showRows(rows);showTraining(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
 async function run(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('button'))b.disabled=true;try{await fn()}finally{busy=false;for(const b of document.querySelectorAll('button'))b.disabled=false;}}
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';clearSession();status('Logger ind…');try{storeSession(await request('/auth/v1/token?grant_type=password',{email,password}));await verify()}catch{if(invalidated)return;clearSession();showLogin('Login mislykkedes. Kontrollér oplysninger og forbindelse.');}})});
 $('retry').addEventListener('click',()=>run(verify));
