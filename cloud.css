@@ -23,3 +23,15 @@ input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow
 .exercise-feedback .btn{font-size:11px;padding:2px 5px;border-radius:4px}
 .exercise-feedback [data-value="done"][aria-pressed="true"]{background:#18432c;color:#c0f3cb;border-color:#487e57}
 .exercise-feedback [data-value="skipped"][aria-pressed="true"]{background:#522a2a;color:#ffd2d2;border-color:#9c5356}
+.exercise-title-row{display:flex;align-items:center;gap:4px;margin-top:8px}
+.exercise-title-row h4{flex:1;margin:4px 0}
+.cloud-media-icon{display:inline-grid;place-items:center;flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--blue);cursor:pointer}
+.cloud-media-icon svg{width:18px;height:18px}
+.cloud-media-dialog{color:var(--ink);width:min(92vw,560px);margin:auto;border-color:var(--border)}
+.cloud-media-dialog>.btn{float:right;margin-left:10px}
+.cloud-media-dialog::backdrop{background:#000b}
+.cloud-media-content{clear:both;padding-top:12px}
+.cloud-media-content :is(img,iframe){display:block;width:100%;border:0;border-radius:6px}
+.cloud-media-content img{max-height:70vh;object-fit:contain}
+.cloud-media-content iframe{aspect-ratio:16/9}
+.cloud-media-content a{display:inline-block;margin-top:10px;color:var(--blue)}

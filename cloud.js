@@ -8,7 +8,7 @@ function markMode(mode){try{localStorage.setItem(MODE,mode);return true;}catch{p
 const $=id=>document.getElementById(id);
 let session=null,busy=false,invalidated=false;
 const status=t=>{$('status').textContent=t};
-function hideIdentity(){$('identity').hidden=true;$('profiles').replaceChildren();$('training').replaceChildren();}
+function hideIdentity(keepMedia=false){if(keepMedia!==true)globalThis.PitchCoreCloudMedia?.close();$('identity').hidden=true;$('profiles').replaceChildren();$('training').replaceChildren();}
 function showLogin(t){hideIdentity();$('login').hidden=false;$('logout').hidden=!session;$('retry').hidden=!session;status(t);}
 function clearSession(){selectedTrainingDate=null;openTrainingPasses.clear();session=null;try{localStorage.removeItem(SESSION)}catch{persistenceOK=false;}try{sessionStorage.removeItem(SESSION)}catch{}hideIdentity();$('password').value='';}
 function storeSession(s){if(invalidated)throw Error('Session ændret i anden fane');if(typeof s?.access_token!=='string'||!s.access_token||typeof s.refresh_token!=='string'||!s.refresh_token||!Number.isFinite(s.expires_in)||s.expires_in<=0)throw Error('Ugyldig session');session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:Date.now()+s.expires_in*1000};try{localStorage.setItem(SESSION,JSON.stringify(session));sessionStorage.removeItem(SESSION);}catch{persistenceOK=false;}}
@@ -16,7 +16,7 @@ async function request(path,body,token){const headers={apikey:API,'Content-Type'
 async function refreshToken(){const old=session.refresh_token;const s=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:old});if(persistenceOK){let saved;try{saved=JSON.parse(localStorage.getItem(SESSION)||'null');}catch{persistenceOK=false;}if(persistenceOK&&saved?.refresh_token!==old){invalidated=true;hideIdentity();location.reload();throw Error('Session ændret i anden fane');}}storeSession(s);}
 const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 function validateRows(rows){if(!Array.isArray(rows)||!rows.every(r=>r&&uuid(r.player_id)&&uuid(r.club_id)&&uuid(r.team_id)&&[r.player_name,r.club_name,r.team_name].every(v=>typeof v==='string'&&v.trim())&&(r.position===null||typeof r.position==='string')&&(r.shirt_number===null||Number.isInteger(r.shirt_number)))||new Set(rows.map(r=>r.club_id)).size!==rows.length){const e=Error('Ugyldigt identitetssvar');e.status=422;throw e;}return rows;}
-function showRows(rows){hideIdentity();for(const r of rows){const card=document.createElement('article');card.className='card';const name=document.createElement('h2');name.textContent=r.player_name;const club=document.createElement('p');club.textContent=r.club_name+' · '+r.team_name;const detail=document.createElement('p');detail.className='muted';detail.textContent=[r.position,r.shirt_number===null?null:'#'+r.shirt_number].filter(Boolean).join(' · ');card.append(name,club,detail);$('profiles').append(card);}$('login').hidden=true;$('logout').hidden=false;$('identity').hidden=false;$('retry').hidden=true;status('Adgang verificeret på serveren.'+(!persistenceOK?' Sessionslagring er utilgængelig; login kan kræves igen.':''));}
+function showRows(rows){hideIdentity(true);for(const r of rows){const card=document.createElement('article');card.className='card';const name=document.createElement('h2');name.textContent=r.player_name;const club=document.createElement('p');club.textContent=r.club_name+' · '+r.team_name;const detail=document.createElement('p');detail.className='muted';detail.textContent=[r.position,r.shirt_number===null?null:'#'+r.shirt_number].filter(Boolean).join(' · ');card.append(name,club,detail);$('profiles').append(card);}$('login').hidden=true;$('logout').hidden=false;$('identity').hidden=false;$('retry').hidden=true;status('Adgang verificeret på serveren.'+(!persistenceOK?' Sessionslagring er utilgængelig; login kan kræves igen.':''));}
 async function readTraining(table,columns,filter,token){
  const all=[];
  for(let offset=0;offset<10000;offset+=100){
@@ -166,7 +166,10 @@ function showTraining(results){
   const renderGroups = segmentId => {
    for(const group of item.groups.filter(group => group.segment_id===segmentId)){
     for(const exercise of group.exercises){
-     add(card,'h4',[exercise.label,exercise.name].filter(Boolean).join(' · '));
+     const titleRow=add(card,'div','','exercise-title-row');
+     add(titleRow,'h4',[exercise.label,exercise.name].filter(Boolean).join(' · '));
+     globalThis.PitchCoreCloudMedia?.render(titleRow,exercise,assignment.id,item.media?.get(exercise.id),
+      (table,columns,filter)=>readTraining(table,columns,filter,session.access_token));
      const dose = formatTrainingDose(exercise);
      if(dose) add(card,'p',dose,'muted');
      if(exercise.instructions) add(card,'p',exercise.instructions);
@@ -231,11 +234,14 @@ function showTraining(results){
  renderCalendar();
 }
 async function revoke(){const old=session;clearSession();if(!old)return persistenceOK;try{await request('/auth/v1/logout?scope=local',{},old.access_token);return persistenceOK}catch{return false}}
-async function verify(){hideIdentity();if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>{
+async function verify(){hideIdentity(true);if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>{
  const items=await PitchCoreAssignedTraining.load(identity,(t,c,f)=>readTraining(t,c,f,token));
- for(const item of items)item.feedback=await loadFeedback(item,token);
+ for(const item of items){
+  item.feedback=await loadFeedback(item,token);
+  if(globalThis.PitchCoreCloudMedia)item.media=await PitchCoreCloudMedia.load(item,(t,c,f)=>readTraining(t,c,f,token));
+ }
  return {identity,items};
- }));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}showRows(rows);showTraining(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
+ }));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}globalThis.PitchCoreCloudMedia?.reconcile(results);showRows(rows);showTraining(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
 async function run(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('button'))b.disabled=true;try{await fn()}finally{busy=false;for(const b of document.querySelectorAll('button'))b.disabled=false;}}
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';clearSession();status('Logger ind…');try{storeSession(await request('/auth/v1/token?grant_type=password',{email,password}));await verify()}catch{if(invalidated)return;clearSession();showLogin('Login mislykkedes. Kontrollér oplysninger og forbindelse.');}})});
 $('retry').addEventListener('click',()=>run(verify));
