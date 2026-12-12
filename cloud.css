@@ -35,3 +35,7 @@ input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow
 .cloud-media-content img{max-height:70vh;object-fit:contain}
 .cloud-media-content iframe{aspect-ratio:16/9}
 .cloud-media-content a{display:inline-block;margin-top:10px;color:var(--blue)}
+.exercise-comment{display:block;width:100%;margin:4px 0 8px;padding:5px 7px;border:1px solid var(--border);border-radius:5px;background:var(--sub);color:var(--ink);font:inherit;font-size:16px;resize:vertical;min-height:32px}
+.exercise-comment::placeholder{color:var(--muted)}
+.exercise-comment:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.exercise-comment-status:not(:empty){display:inline-block;margin:0 6px 8px 0}
