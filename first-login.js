@@ -11,6 +11,7 @@ const repeat=document.getElementById('repeat-password');
 const status=document.getElementById('setup-status');
 
 const inputToken=new URLSearchParams(location.hash.slice(1)).get('token_hash')||'';
+const authFlow=new URLSearchParams(location.search).get('flow')==='recovery'?'recovery':'invite';
 let tokenHash=/^[A-Za-z0-9._~-]{16,512}$/.test(inputToken)?inputToken:null;
 let verifiedSession=null;
 let busy=false;
@@ -61,7 +62,7 @@ form.addEventListener('submit',async event=>{
  let saved=false;
  try{
   if(!verifiedSession){
-   verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:new URLSearchParams(location.search).get('flow')==='recovery'?'recovery':'invite'}));
+   verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:authFlow}));
    tokenHash=null;
   }
   await auth('/auth/v1/user','PUT',{password:value},verifiedSession.access_token);
