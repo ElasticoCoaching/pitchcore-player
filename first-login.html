@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d131a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://rtmypqeunxsibtgxiuuc.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <link rel="stylesheet" href="cloud.css?v=r2k">
+  <title>Vælg adgangskode · PitchCore</title>
+  <script src="first-login.js?v=r2l" defer></script>
+</head>
+<body>
+<main>
+  <div class="brand">PITCHCORE PLAYER</div>
+  <h1>Vælg adgangskode</h1>
+  <form id="setup-form" class="card" hidden>
+    <p>Brug mindst 12 tegn. Du bruger din mailadresse og denne kode til næste login.</p>
+    <label for="new-password">Ny adgangskode</label>
+    <input id="new-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <label for="repeat-password">Gentag adgangskoden</label>
+    <input id="repeat-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+    <button id="submit-setup" class="btn" type="submit">Gem og åbn PitchCore</button>
+  </form>
+  <p id="setup-status" role="status" aria-live="polite"></p>
+  <p><a href="cloud.html">Gå til almindeligt login</a></p>
+</main>
+</body>
+</html>
