@@ -61,7 +61,7 @@ form.addEventListener('submit',async event=>{
  let saved=false;
  try{
   if(!verifiedSession){
-   verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:'invite'}));
+   verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:new URLSearchParams(location.search).get('flow')==='recovery'?'recovery':'invite'}));
    tokenHash=null;
   }
   await auth('/auth/v1/user','PUT',{password:value},verifiedSession.access_token);
