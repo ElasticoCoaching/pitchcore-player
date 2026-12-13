@@ -119,7 +119,7 @@ function markMode(mode){try{localStorage.setItem(MODE,mode);return true;}catch{p
 const $=id=>document.getElementById(id);
 let session=null,busy=false,invalidated=false;
 const status=t=>{$('status').textContent=t};
-function hideIdentity(keepMedia=false){if(keepMedia!==true)PitchCoreCloudMedia.close();$('identity').hidden=true;$('profiles').replaceChildren();$('training').replaceChildren();}
+function hideIdentity(keepMedia=false){PitchCoreCheckin.close();if(keepMedia!==true)PitchCoreCloudMedia.close();$('identity').hidden=true;$('profiles').replaceChildren();$('training').replaceChildren();}
 function showLogin(t){hideIdentity();$('login').hidden=false;$('logout').hidden=!session;$('retry').hidden=!session;status(t);}
 function clearSession(){commentDrafts.clear();selectedTrainingDate=null;openTrainingPasses.clear();session=null;try{localStorage.removeItem(SESSION)}catch{persistenceOK=false;}try{sessionStorage.removeItem(SESSION)}catch{}hideIdentity();$('password').value='';}
 function storeSession(s){if(invalidated)throw Error('Session ændret i anden fane');if(typeof s?.access_token!=='string'||!s.access_token||typeof s.refresh_token!=='string'||!s.refresh_token||!Number.isFinite(s.expires_in)||s.expires_in<=0)throw Error('Ugyldig session');session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:Date.now()+s.expires_in*1000};try{localStorage.setItem(SESSION,JSON.stringify(session));sessionStorage.removeItem(SESSION);}catch{persistenceOK=false;}}
@@ -337,6 +337,130 @@ function containsComment(results,key){
  ))));
 }
 
+const PitchCoreCheckin = (() => {
+ const questions=[
+  ['Søvnkvalitet','Meget dårlig','Meget god'],
+  ['Energiniveau','Meget lavt','Meget højt'],
+  ['Muskelømhed','Ingen','Meget øm'],
+  ['Stressniveau','Intet','Meget højt'],
+  ['Humør','Meget dårligt','Meget godt'],
+  ['Træningsparathed','Meget lav','Meget høj'],
+ ];
+ const clock=new Intl.DateTimeFormat('sv-SE',{
+  timeZone:'Europe/Copenhagen',year:'numeric',month:'2-digit',day:'2-digit'
+ });
+ const today=()=>clock.format(new Date());
+ const validAnswers=answers=>Array.isArray(answers)&&answers.length===questions.length&&
+  answers.every(n=>Number.isInteger(n)&&n>=1&&n<=10);
+ let currentView;
+ const active=()=>currentView?.identity;
+ const retain=results=>currentView&&results.some(({identity,checkin})=>
+  identity.club_id===currentView.identity.club_id&&identity.player_id===currentView.identity.player_id&&!checkin
+ );
+ function close(){
+  currentView=null;
+  $('checkin')?.replaceChildren();
+ }
+ function draw(results){
+  close();
+  const host=$('checkin');
+  if(!host||!results.length)return;
+  for(const entry of results){
+   const {identity,items}=entry;
+   const panel=document.createElement('section');
+   panel.className='card daily-checkin';
+   host.append(panel);
+   const add=(parent,tag,text)=>{
+    const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+   };
+   const button=(parent,text,action)=>{
+    const node=add(parent,'button',text);
+    node.type='button';node.className='btn ghost';node.addEventListener('click',action);return node;
+   };
+   function showHome(){
+    if(currentView?.panel===panel)currentView=null;
+    panel.replaceChildren();
+    add(panel,'h2',results.length>1?'I dag · '+identity.club_name:'I dag');
+    if(entry.checkinUnavailable)add(panel,'p','Check-in kunne ikke hentes. Prøv at opdatere appen.');
+    else if(entry.checkin?.date===today())add(panel,'p','Check-in registreret');
+    else button(panel,'Start check-in',()=>{
+     const form={answers:Array(questions.length).fill(null),step:0,saving:false,error:''};
+     const previous=currentView;
+     if(previous&&previous.panel!==panel)previous.cancel();
+     currentView={form,panel,identity,cancel:showHome};
+     showQuestion(form);
+    });
+    const planned=items.filter(({assignment,session:pass})=>(assignment.assigned_date||pass.planned_date)===today());
+    if(planned.length)button(panel,'Se dagens træning · '+planned.length,()=>{
+     selectedTrainingDate=today();showTraining(results);$('training').scrollIntoView?.({block:'start'});
+    });
+    else add(panel,'p','Ingen træning i dag');
+   }
+   function showQuestion(form){
+    panel.replaceChildren();
+    const [label,low,high]=questions[form.step];
+    const heading=add(panel,'h2','Check-in · '+(form.step+1)+' af '+questions.length);
+    heading.tabIndex=-1;
+    add(panel,'h3',label);
+    const scale=add(panel,'div','');scale.className='checkin-scale';
+    for(let n=1;n<=10;n++){
+     const choice=button(scale,String(n),()=>{
+      form.answers[form.step]=n;
+      for(const control of scale.children)control.setAttribute('aria-pressed',String(control===choice));
+      next.disabled=false;
+     });
+     choice.setAttribute('aria-pressed',String(form.answers[form.step]===n));
+    }
+    const ends=add(panel,'p',low+' (1) · '+high+' (10)');ends.className='muted';
+    const actions=add(panel,'div','');actions.className='actions';
+    button(actions,form.step?'Tilbage':'Annullér',()=>{
+     if(form.saving)return;
+     if(!form.step){showHome();return;}
+     form.step--;showQuestion(form);
+    });
+    const last=form.step===questions.length-1;
+    const next=button(actions,last?'Send check-in':'Næste',async()=>{
+     if(form.saving||currentView?.form!==form||form.answers[form.step]===null)return;
+     if(!last){form.step++;showQuestion(form);return;}
+     if(!session||!validAnswers(form.answers))return;
+     form.saving=true;
+     next.disabled=true;
+     form.error='';
+     message.textContent='Gemmer…';
+     try{
+      const answer=await request('/rest/v1/rpc/pitchcore_record_player_checkin',{
+       p_club_id:identity.club_id,p_player_id:identity.player_id,p_answers:[...form.answers]
+      },session.access_token);
+      if(!validAnswers(answer?.answers)||!/^\d{4}-\d{2}-\d{2}$/.test(answer.date))throw Error();
+      if(currentView?.form!==form)return;
+      entry.checkin=answer;
+      showHome();
+     }catch{
+      if(currentView?.form!==form)return;
+      form.error='Check-in kunne ikke gemmes. Prøv igen.';
+      message.textContent=form.error;
+     }finally{form.saving=false;next.disabled=false;}
+    });
+    next.disabled=form.answers[form.step]===null;
+    const message=add(panel,'p',form.error);message.setAttribute('role','status');
+    heading.focus();
+   }
+   showHome();
+  }
+ }
+ async function load(identity,token){
+  const filter='club_id=eq.'+identity.club_id+'&player_id=eq.'+identity.player_id+
+   '&checkin_date=eq.'+today()+'&order=checkin_date';
+  const rows=await readTraining('player_daily_checkins','checkin_date,answers,club_id,player_id',filter,token);
+  if(!rows.length)return null;
+  const row=rows[0];
+  if(rows.length!==1||row.club_id!==identity.club_id||row.player_id!==identity.player_id||
+     !validAnswers(row.answers)||row.checkin_date!==today())throw Error('Ugyldig check-in');
+  return {date:row.checkin_date,answers:row.answers};
+ }
+ return Object.freeze({draw,close,load,active,retain,today,validAnswers});
+})();
+
 function showTraining(results){
  const host = $('training');
  const entries = results.flatMap(({identity,items}) => items.map(item => {
@@ -447,16 +571,31 @@ function showTraining(results){
  renderCalendar();
 }
 async function revoke(){const old=session;clearSession();if(!old)return persistenceOK;try{await request('/auth/v1/logout?scope=local',{},old.access_token);return persistenceOK}catch{return false}}
-async function verify(keepFocused=false){const focus=keepFocused&&focusedCommentKey();if(!focus)hideIdentity(true);if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>{
+async function verify(keepFocused=false){const focus=keepFocused&&focusedCommentKey();const checkin=keepFocused&&PitchCoreCheckin.active();if(!focus&&!checkin)hideIdentity(true);if(invalidated)return;if(!session){showLogin('Log ind med din testkonto.');return;}status('Kontrollerer adgang…');let stage='identity';try{if(Date.now()+60000>=session.expires_at)await refreshToken();let rows;try{rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}catch(e){if(e.status!==401)throw e;await refreshToken();rows=await request('/rest/v1/rpc/pitchcore_get_my_player_identity',{},session.access_token)}rows=validateRows(rows);if(invalidated)return;if(!rows.length){await revoke();showLogin('Ingen aktiv spilleradgang.');return;}if(invalidated||document.visibilityState==='hidden'){hideIdentity();return;}stage='training';const token=session.access_token;const results=await Promise.all(rows.map(async identity=>{
  const items=await PitchCoreAssignedTraining.load(identity,(t,c,f)=>readTraining(t,c,f,token));
  for(const item of items){
   item.feedback=await loadFeedback(item,token);
   item.comments=await loadComments(item,token);
   item.media=await PitchCoreCloudMedia.load(item,(t,c,f)=>readTraining(t,c,f,token));
  }
- return {identity,items};
- }));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}PitchCoreCloudMedia.reconcile(results);if(focus&&focusedCommentKey()===focus&&containsComment(results,focus)){status('Adgang verificeret på serveren.');return;}showRows(rows);showTraining(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
-async function run(fn){if(busy)return;busy=true;for(const b of document.querySelectorAll('button'))b.disabled=true;try{await fn()}finally{busy=false;for(const b of document.querySelectorAll('button'))b.disabled=false;}}
+ const checkin=await PitchCoreCheckin.load(identity,token)
+  .then(value=>({checkin:value}))
+  .catch(error=>{
+   if(error.status===401)throw error;
+   return {checkinUnavailable:true};
+  });
+ return {identity,items,...checkin};
+ }));if(invalidated||document.visibilityState==='hidden'||session?.access_token!==token){hideIdentity();return;}PitchCoreCloudMedia.reconcile(results);if((focus&&focusedCommentKey()===focus&&containsComment(results,focus))||(checkin&&PitchCoreCheckin.retain(results))){status('Adgang verificeret på serveren.');return;}showRows(rows);showTraining(results);PitchCoreCheckin.draw(results);}catch(e){if(invalidated)return;if(!e.status||e.status>=500||e.status===429){showLogin(stage==='training'?'Træningsdata kunne ikke hentes sikkert. Ingen profil eller træning vises. Tryk Prøv igen.':'Adgang kunne ikke verificeres. Ingen profil vises. Prøv igen, når forbindelsen virker.');}else{await revoke();showLogin('Adgang kunne ikke verificeres. Log ind igen.');}}}
+async function run(fn){
+ if(busy)return;
+ busy=true;
+ const buttons=[...document.querySelectorAll('button:not(:disabled)')];
+ for(const button of buttons)button.disabled=true;
+ try{await fn()}finally{
+  busy=false;
+  for(const button of buttons)button.disabled=false;
+ }
+}
 $('login').addEventListener('submit',e=>{e.preventDefault();run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';clearSession();status('Logger ind…');try{storeSession(await request('/auth/v1/token?grant_type=password',{email,password}));await verify()}catch{if(invalidated)return;clearSession();showLogin('Login mislykkedes. Kontrollér oplysninger og forbindelse.');}})});
 $('retry').addEventListener('click',()=>run(verify));
 $('refresh').addEventListener('click',()=>run(verify));
