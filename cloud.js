@@ -610,8 +610,8 @@ window.addEventListener('storage',e=>{if(e.key===SESSION||e.key===MODE||e.key===
 run(verify);
 
 // Compare the loaded page and script locally, without additional network requests.
-if(!document.title.includes('R3-015')){
+if(!document.title.includes('R3-018')){
  const reload=document.createElement('a');
- reload.href='cloud.html?v=r315';reload.className='start15';reload.id='update15';
- reload.textContent='Opdatér login til R3-015';document.getElementById('login').prepend(reload);
+ reload.href='cloud.html?v=r318';reload.className='start15';reload.id='update15';
+ reload.textContent='Opdatér login til R3-018';document.getElementById('login').prepend(reload);
 }

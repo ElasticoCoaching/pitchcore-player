@@ -75,13 +75,36 @@ function mailbox(box,call,team,roster,own){
  }
  read()
 }
+async function absence(box,call,r,action='read',row=null,reason=null){
+ box.replaceChildren(el('p',row?'Gemmer…':'Henter holdets pas…'))
+ try{
+ const res=await call('pc318_roll',{p_team:r.team_id,p_player:r.player_id,p_day:row?.day||new Date().toISOString().slice(0,10),p_sid:row?.sid||null,p_rev:row?.rev??null,p_action:action,p_data:{reason}})
+ box.replaceChildren(el('h3','Mine holdtræninger'),btn('Opdatér',()=>absence(box,call,r)))
+ const rows=res.rows.filter(x=>x.day>=res.today||x.items)
+ if(!rows.length)box.append(el('p','Træneren har endnu ikke åbnet nogen pas for afbud.'))
+ for(const x of rows){
+ const a=el('article'),v=x.items,menu=el('div',null,'pc13menu')
+ const show=s=>({Undskyldt:'Anden grund',Fraværende:'Udeblevet'})[s]||s
+ a.append(el('strong',date(x.day)+' · '+x.title+' · '+x.mins+' min'))
+ if(v?.status==='pending'){
+ a.append(el('p','Afventer trænerens bekræftelse · '+show(v.reason)))
+ if(x.day>=res.today)menu.append(btn('Træk afbud tilbage',()=>absence(box,call,r,'withdraw',x)))
+ }else if(v)a.append(el('p',(v.confirmed?'Afbud bekræftet · ':'')+(v.status==='Undskyldt'?'Meldt afbud':show(v.status))+(v.mins?' · '+v.mins+' min':'')))
+ else if(x.day>=res.today)menu.append(btn('Meld afbud',()=>{
+ menu.replaceChildren(el('small','Vælg grund. Træneren kan se dit valg.'))
+ for(const s of ['Syg','Skadet','Undskyldt'])menu.append(btn(show(s),()=>menu.replaceChildren(btn('Send afbud · '+show(s),()=>absence(box,call,r,'request',x,s)),btn('Annullér',()=>absence(box,call,r)))))
+ }))
+ a.append(menu);box.append(a)
+ }
+ }catch{box.replaceChildren(el('p','Kunne ikke bekræfte ændringen. Hent passet igen for at se din status.'),btn('Hent igen',()=>absence(box,call,r)))}
+}
 function player(root,identities,call){
  root.replaceChildren()
  for(const r of identities){
  const nav=el('div',null,'pc13menu'),box=el('div')
  function open(fn){if(box.querySelector('textarea')?.value&&!confirm('Kassér kladden?'))return;const child=el('div');box.replaceChildren(child);fn(child)}
  const chat=btn('Beskeder',()=>{chat.textContent='Beskeder';open(child=>mailbox(child,call,{id:r.team_id},null,r.player_id))})
- nav.append(btn('Min udvikling',()=>open(child=>metrics(child,call,r.player_id))),chat,btn('Luk',()=>open(()=>{})))
+ nav.append(btn('Min udvikling',()=>open(child=>metrics(child,call,r.player_id))),chat,btn("Fremmøde og afbud",()=>open(child=>absence(child,call,r))),btn('Luk',()=>open(()=>{})))
  if(identities.length>1)root.append(el('h3',r.team_name))
  root.append(nav,box)
  call('pc13_messages',{p_team:r.team_id,p_player:r.player_id}).then(d=>{if(d.unread[r.player_id]&&!box.children.length)chat.textContent='Beskeder · '+d.unread[r.player_id]}).catch(()=>{})
