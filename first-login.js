@@ -17,9 +17,11 @@ let verifiedSession=null;
 let busy=false;
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 if(!tokenHash){
+ document.getElementById('link-help').hidden=false;
  status.textContent='Åbn det personlige invitationslink fra din mail. Hvis du allerede har valgt en kode, kan du logge ind nedenfor.';
 }else{
  form.hidden=false;
+ if(authFlow==='recovery')document.querySelector('h1').textContent='Vælg ny adgangskode';
 }
 
 async function auth(path,method,payload,token){
@@ -82,18 +84,19 @@ form.addEventListener('submit',async event=>{
    status.textContent='Adgangskoden er gemt. Åbn almindeligt login nedenfor.';
   }
  }catch(error){
+  if(!verifiedSession||[401,403].includes(error.httpStatus))document.getElementById('link-help').hidden=false;
   if(!verifiedSession&&[400,401,403,422].includes(error.httpStatus)){
    tokenHash=null;
    password.value='';
    repeat.value='';
    form.hidden=true;
-   status.textContent='Invitationen er udløbet eller allerede brugt. Log ind med din adgangskode, eller bed træneren om en ny invitation.';
+   status.textContent=error.code==='otp_expired'?'Linket er udløbet, ugyldigt eller allerede brugt. Åbn det nyeste link fra din mail. Virker det ikke, så bestil et nyt nedenfor. (L01)':'Linket kunne ikke bekræftes. Åbn den nyeste mail, og kontakt træneren, hvis fejlen fortsætter. (L02)';
   }else if(verifiedSession&&[401,403].includes(error.httpStatus)){
    verifiedSession=null;
    form.hidden=true;
    password.value='';
    repeat.value='';
-   status.textContent='Adgangen fra invitationen er udløbet. Bed træneren om hjælp.';
+   status.textContent='Linket blev godkendt, men adgangskoden kunne ikke gemmes. Bestil et nyt link nedenfor. (L03)';
   }else if(verifiedSession&&error.code==='weak_password'){
    status.textContent='Vælg en stærkere adgangskode, og prøv igen.';
   }else{

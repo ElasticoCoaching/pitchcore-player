@@ -1,0 +1,11 @@
+.pc13{margin:12px 0;color:#eaf1f8;overflow-wrap:anywhere}
+.pc13 .pc13menu{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto}
+.pc13 .pc13menu button{width:auto;margin:0;padding:9px 12px}
+.pc13 .pc13menu button[aria-pressed=true]{background:#e5bc64!important;color:#101822!important}
+.pc13 details,.pc13 article{padding:12px;margin:6px 0;border-radius:8px;background:#1a2934}
+.pc13 .pc13thread{max-height:40vh;overflow:auto}
+.pc13 article{white-space:pre-wrap;margin-right:12%}
+.pc13 article.mine{margin-right:0;margin-left:12%;background:#26433f}
+.pc13 small{color:#eccc87}
+.pc13 textarea{box-sizing:border-box;width:100%;margin:12px 0;background:#101b25;color:#fff;border:1px solid #495762;border-radius:7px;padding:12px;font:inherit}
+.pc13 summary{cursor:pointer}
