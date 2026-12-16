@@ -16,14 +16,36 @@ let tokenHash=/^[A-Za-z0-9._~-]{16,512}$/.test(inputToken)?inputToken:null;
 let verifiedSession=null;
 let busy=false;
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-if(!tokenHash){
- document.getElementById('link-help').hidden=false;
- status.textContent='Åbn det personlige invitationslink fra din mail. Hvis du allerede har valgt en kode, kan du logge ind nedenfor.';
-}else{
- form.hidden=false;
- if(authFlow==='recovery')document.querySelector('h1').textContent='Vælg ny adgangskode';
-}
 
+const help=document.getElementById('link-help'), gate=document.getElementById('verify-card');
+const title=document.querySelector('h1'), checkLink=document.getElementById('check-link');
+function requestNew(msg,heading='Bestil et nyt link'){
+ title.textContent=heading;
+ tokenHash=null;verifiedSession=null;gate.hidden=true;form.hidden=true;
+ password.value='';repeat.value='';help.hidden=false;status.textContent=msg;
+}
+if(tokenHash){
+ gate.hidden=false;
+ title.textContent=authFlow==='recovery'?'Ny adgangskode':'Aktivér din konto';
+}else{
+ const start=new URLSearchParams(location.search).get('start');
+ if(inputToken||!start)requestNew('Linket er ufuldstændigt. Åbn den nyeste mail, eller få et nyt link her. (L02)');
+ else requestNew('Bestil linket, når du har adgang til din mail. Åbn den nyeste mail med det samme.',start==='reset'?'Glemt adgangskode':'Første login');
+}
+checkLink.onclick=async()=>{
+ if(busy||!tokenHash)return;
+ busy=true;checkLink.disabled=true;status.textContent='Kontrollerer linket…';
+ try{
+  verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:authFlow}));
+  tokenHash=null;gate.hidden=true;form.hidden=false;title.textContent='Vælg adgangskode';
+  status.textContent='Linket er godkendt. Gem din kode nu.';password.focus();
+ }catch(e){
+  if(e.code==='otp_expired')requestNew('Linket er udløbet, brugt eller ugyldigt. Bestil et nyt her. (L01)');
+  else if([400,401,403,422].includes(e.httpStatus))requestNew('Linket kunne ikke godkendes. Åbn den nyeste mail eller bestil et nyt link. (L02)');
+  else status.textContent=e.httpStatus===429?'For mange forsøg. Vent lidt og prøv igen. (L04)':'Tjek forbindelsen og prøv igen. (L06)';
+ }finally{busy=false;checkLink.disabled=false}
+};
+window.addEventListener('pageshow',e=>{if(e.persisted && (verifiedSession||!form.hidden))location.reload()});
 async function auth(path,method,payload,token){
  const headers={apikey:API,'Content-Type':'application/json'};
  if(token)headers.Authorization='Bearer '+token;
@@ -50,7 +72,7 @@ function cloudSession(source){
 
 form.addEventListener('submit',async event=>{
  event.preventDefault();
- if(busy||(!tokenHash&&!verifiedSession))return;
+ if(busy||!verifiedSession)return;
  if(password.value!==repeat.value){
   status.textContent='De to adgangskoder er forskellige.';
   repeat.focus();
@@ -63,10 +85,6 @@ form.addEventListener('submit',async event=>{
  status.textContent='Gemmer adgangskode…';
  let saved=false;
  try{
-  if(!verifiedSession){
-   verifiedSession=cloudSession(await auth('/auth/v1/verify','POST',{token_hash:tokenHash,type:authFlow}));
-   tokenHash=null;
-  }
   await auth('/auth/v1/user','PUT',{password:value},verifiedSession.access_token);
   saved=true;
   const session=verifiedSession;
@@ -79,31 +97,21 @@ form.addEventListener('submit',async event=>{
    localStorage.setItem(CLOUD_MODE,'cloud');
    localStorage.setItem(CLOUD_SESSION,JSON.stringify(session));
    sessionStorage.removeItem(CLOUD_SESSION);
-   location.replace('cloud.html');
+   location.replace('cloud.html?v=r315');
   }catch{
    status.textContent='Adgangskoden er gemt. Åbn almindeligt login nedenfor.';
   }
  }catch(error){
-  if(!verifiedSession||[401,403].includes(error.httpStatus))document.getElementById('link-help').hidden=false;
-  if(!verifiedSession&&[400,401,403,422].includes(error.httpStatus)){
-   tokenHash=null;
-   password.value='';
-   repeat.value='';
-   form.hidden=true;
-   status.textContent=error.code==='otp_expired'?'Linket er udløbet, ugyldigt eller allerede brugt. Åbn det nyeste link fra din mail. Virker det ikke, så bestil et nyt nedenfor. (L01)':'Linket kunne ikke bekræftes. Åbn den nyeste mail, og kontakt træneren, hvis fejlen fortsætter. (L02)';
-  }else if(verifiedSession&&[401,403].includes(error.httpStatus)){
-   verifiedSession=null;
-   form.hidden=true;
-   password.value='';
-   repeat.value='';
-   status.textContent='Linket blev godkendt, men adgangskoden kunne ikke gemmes. Bestil et nyt link nedenfor. (L03)';
-  }else if(verifiedSession&&error.code==='weak_password'){
-   status.textContent='Vælg en stærkere adgangskode, og prøv igen.';
+  if([401,403].includes(error.httpStatus)){
+   requestNew('Tiden løb ud, inden koden blev gemt. Bestil et nyt link. (L03)');
+  }else if(error.code==='same_password'){
+   status.textContent='Du har allerede denne kode. Log ind med den nedenfor, eller vælg en anden kode.';
+  }else if(error.code==='weak_password'){
+   status.textContent='Vælg en stærkere adgangskode og prøv igen.';
+  }else if(error.httpStatus===429){
+   status.textContent='For mange forsøg. Vent lidt og prøv igen. (L04)';
   }else{
-   status.textContent='Kunne ikke bekræfte ændringen. Prøv igen, eller prøv almindeligt login.';
+   status.textContent='Vi kunne ikke bekræfte, om koden blev gemt. Tjek forbindelsen og prøv igen. (L06)';
   }
- }finally{
-  busy=false;
-  submit.disabled=saved||(!tokenHash&&!verifiedSession);
- }
+ }finally{busy=false;submit.disabled=saved||!verifiedSession}
 });

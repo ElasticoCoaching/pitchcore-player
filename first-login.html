@@ -7,14 +7,26 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0d131a">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://rtmypqeunxsibtgxiuuc.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <link rel="stylesheet" href="cloud.css?v=r2k">
+  <link rel="stylesheet" href="cloud.css?v=r315">
   <title>Vælg adgangskode · PitchCore</title>
-  <script src="first-login.js?v=r314" defer></script>
+  <script src="first-login.js?v=r315" defer></script>
 </head>
 <body>
 <main>
   <div class="brand">PITCHCORE PLAYER</div>
-  <h1>Vælg adgangskode</h1>
+  <p class="muted">R3-015 · Personlig spillerkonto</p>
+  <h1>Første login</h1>
+  <p id="setup-status" role="status" aria-live="polite"></p>
+  <section class="card" id="verify-card" hidden><h2>Åbn dit personlige link</h2>
+  <p>Fortsæt på denne enhed, til din kode er gemt. Del ikke dit link med andre.</p>
+  <button class="btn" type="button" id="check-link">Kontrollér link og fortsæt</button></section>
+  <form class="card" id="link-help" hidden>
+  <label for="email">Din mailadresse</label>
+  <p>Brug den adresse, som træneren sendte invitationen til.</p>
+  <input id="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false">
+  <button type="submit" class="btn" id="send-link">Send nyt loginlink</button>
+  <p id="link-result" role="status" aria-live="polite"></p>
+  </form>
   <form id="setup-form" class="card" hidden>
     <p>Brug mindst 12 tegn. Du bruger din mailadresse og denne kode til næste login.</p>
     <label for="new-password">Ny adgangskode</label>
@@ -23,8 +35,6 @@
     <input id="repeat-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
     <button id="submit-setup" class="btn" type="submit">Gem og åbn PitchCore</button>
   </form>
-  <p id="setup-status" role="status" aria-live="polite"></p>
-  <p><a href="cloud.html">Gå til almindeligt login</a></p>
-<div class="card" id="link-help" hidden><h2>Første login eller glemt kode?</h2><p>Har du et nyt link i din mail, så åbn det nu og vælg din kode. Er linket udløbet, kan du bestille et nyt med den mailadresse, træneren har brugt.</p><label for="email">E-mail</label><input id="email" type="email" required autocomplete="email"><button type="button" class="btn ghost" id="send-link">Send nyt loginlink</button><p id="link-result" role="status" aria-live="polite"></p></div></main>
-<script defer src="access14.js?v=r314"></script></body>
-</html>
+<a class="lost15" href="cloud.html?v=r315">Jeg har allerede en kode · Log ind</a>
+  <noscript>Slå JavaScript til for at åbne spillerappen.</noscript>
+</main><script defer src="access15.js?v=r315"></script></body></html>

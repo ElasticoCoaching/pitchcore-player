@@ -43,3 +43,10 @@ input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow
 .checkin-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .checkin-scale button{min-width:0;padding:9px 0}
 .checkin-scale button[aria-pressed=true]:not(:disabled){background:var(--blue);color:#152030}
+.start15{display:block;color:var(--ink);background:var(--sub);padding:15px;border:1px solid var(--blue);border-radius:10px;text-decoration:none;margin-bottom:24px}
+.start15 b{font-size:18px;color:var(--blue)}.start15 span{display:block;line-height:1.45;margin-top:5px}
+.lost15{display:inline-block;color:var(--blue);padding:14px 6px;min-height:44px}
+#login .btn,#link-help .btn,#verify-card .btn,#setup-form .btn{width:100%;min-height:46px;margin-top:6px}
+#setup-status,#link-result,#status,#link-help p,#verify-card p{line-height:1.5}
+#link-result:not(:empty){border-left:3px solid var(--blue);padding-left:12px}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
