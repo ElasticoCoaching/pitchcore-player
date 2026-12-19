@@ -1,7 +1,7 @@
 {
   "name": "PitchCore Player",
   "short_name": "PitchCore",
-  "start_url": "./cloud.html",
+  "start_url": "./cloud.html?v=r340",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d131a",
