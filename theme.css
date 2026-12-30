@@ -1,0 +1,53 @@
+/* Shared colours. Keep pitch, training load and result scales independent. */
+html[data-elastico-theme] {
+  --pc-scheme:dark; --pc-bg:#061B24; --pc-panel:#0C2A35; --pc-sub:#123744;
+  --pc-ink:#F3FAFC; --pc-muted:#B1CED8; --pc-line:#284B59; --pc-border:#598491;
+  --pc-accent:#60E4D0; --pc-on:#072527; --pc-link:#79EFD9;
+  --pc-focus:#103E45; --pc-stroke:#286968; --pc-track:#30515C;
+  --pc-rail:#051922; --pc-active:#134344; --pc-edge:#60E4D0;
+  --pc-field:#08232E; --pc-hover:#1B4854; --pc-error:#FFB7AB;
+  --pc-ok:#77E4C4; --pc-warn:#F4CF80; --pc-info:#A6D8FF;
+}
+html[data-elastico-theme="light"] {
+  --pc-scheme:light; --pc-bg:#EDF2FA; --pc-panel:#FFFFFF; --pc-sub:#F3F6FB;
+  --pc-ink:#13254A; --pc-muted:#415775; --pc-line:#CFD9E8; --pc-border:#7B8DA9;
+  --pc-accent:#124FD8; --pc-on:#FFFFFF; --pc-link:#103FA9;
+  --pc-focus:#E4EEFF; --pc-stroke:#ABC7F9; --pc-track:#DCE5F2;
+  --pc-rail:#102756; --pc-active:#1B50C7; --pc-edge:#8FD9FF;
+  --pc-field:#FFFFFF; --pc-hover:#D9E8FF; --pc-error:#AA2633;
+  --pc-ok:#00624B; --pc-warn:#805000; --pc-info:#185CA1;
+}
+html[data-elastico-theme] {
+  color-scheme:var(--pc-scheme);
+  color:var(--pc-ink); background:var(--pc-bg); accent-color:var(--pc-accent);
+  --app-bg:var(--pc-bg); --side-bg:var(--pc-rail); --surface:var(--pc-panel);
+  --surface2:var(--pc-sub); --ink:var(--pc-ink); --text-muted:var(--pc-muted);
+  --stroke:var(--pc-line); --accent:var(--pc-accent); --accent-on:var(--pc-on);
+  --hover:var(--pc-hover); --input-bg:var(--pc-field);
+  --ui-panel:var(--pc-panel); --ui-sub:var(--pc-sub); --ui-text:var(--pc-ink);
+  --ui-muted:var(--pc-muted); --ui-line:var(--pc-line); --ui-button:var(--pc-accent);
+  --ui-button-text:var(--pc-on); --ui-quiet:var(--pc-sub); --dev-ring-track:var(--pc-track);
+  --bg:var(--pc-bg); --blue:var(--pc-accent); --muted:var(--pc-muted);
+  --border:var(--pc-border); --panel:var(--pc-panel); --sub:var(--pc-sub);
+}
+html body button.pc-theme {
+  box-sizing:border-box; display:inline-grid; place-items:center; flex:none;
+  width:38px; height:38px; margin:0; padding:0; border-radius:8px;
+  color:var(--pc-accent)!important; border:1px solid var(--pc-line);
+  background:var(--pc-sub)!important; cursor:pointer;
+}
+.pc-theme svg {width:20px; height:20px}
+[data-elastico-theme=dark] .pc-theme .moon,[data-elastico-theme=light] .pc-theme .sun {display:none}
+html body button.pc-theme:hover {border-color:currentColor}
+html body button.pc-theme:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+html body .side button.pc-theme {width:32px;height:32px;color:var(--pc-edge)!important;background:none!important;border-color:#ffffff55}
+#elastico-auth-gate .pc-theme {position:absolute;top:14px;right:14px}
+main>.pc-theme {float:right}
+#player-app main>.pc-theme {margin:0 0 6px 6px}
+#player-app main:has(#identity:not([hidden]))>.pc-theme {float:none;position:absolute;right:16px;top:16px}
+#player-app main {position:relative}
+#player-app #profiles {margin-right:46px}
+@media(max-width:700px){
+  html body .app .side > .row > div:first-child {flex:1 1 100px;width:auto;max-width:none}
+  html body .side button.pc-theme {width:38px;height:38px}
+}

@@ -1,17 +1,15 @@
 :root{--blue:#1259B5;--ink:#153253;--muted:#60748E;--border:#CFDCF0;--bg:#F2F6FC;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg)}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}main{max-width:570px;margin:auto;padding:18px 16px 70px}h1{font-size:26px;margin:12px 0}h2{font-size:17px}.brand{font-size:12px;letter-spacing:1.6px;font-weight:800;color:var(--blue)}.muted{color:var(--muted);font-size:12px}.card{background:white;border:1px solid var(--border);border-radius:15px;padding:14px;margin:10px 0;overflow-wrap:anywhere}label{display:block;font-weight:650;margin:8px 0 4px}input{font:inherit;font-size:16px;width:100%;border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:8px;color:var(--ink)}.btn{font:inherit;cursor:pointer;border:1px solid var(--blue);background:var(--blue);color:white;border-radius:9px;padding:10px 14px;font-weight:650}.btn.ghost{background:white;color:var(--blue);border-color:var(--border)}.btn:disabled{opacity:.45}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#status{min-height:20px;overflow-wrap:anywhere}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
-/* RC 0.4b-dev: charcoal/gold, no auth logic changes. */
-:root{color-scheme:dark;--blue:#d9b560;--ink:#f0f3f6;--muted:#b2beca;--border:#485866;--bg:#0d131a;--panel:#141d25;--sub:#1a2530}
-.card{background:var(--panel)}input{background:#18222c;color:var(--ink)}.btn{background:var(--blue);color:#151a20}.btn.ghost{background:var(--sub);color:var(--blue)}
+.card{background:var(--panel)}input{background:var(--pc-field)}.btn{color:var(--pc-on)}.btn.ghost{background:var(--sub);color:var(--blue)}
 
 /* Keep Safari autofill readable without modifying login behavior. */
-input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow:0 0 0 1000px #18222c inset;caret-color:#f0f3f6;}
+input:autofill,input:-webkit-autofill{-webkit-text-fill-color:var(--pc-ink);box-shadow:0 0 0 1000px var(--pc-field) inset;caret-color:var(--pc-ink);}
 
 .calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calendar-days{display:flex;gap:5px;margin:10px 0;overflow:auto;padding:3px}
 .calendar-day{flex:1;min-width:36px;min-height:60px;padding:7px 2px;border:1px solid var(--border);border-radius:9px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
 .calendar-day b{display:block;font-size:14px}
-.calendar-day[aria-pressed="true"]{background:var(--blue);color:#151a20;border-color:var(--blue)}
+.calendar-day[aria-pressed="true"]{background:var(--blue);color:var(--pc-on);border-color:var(--blue)}
 .calendar-marker{display:block;line-height:1}
 .calendar-selection h3{margin:8px 0}
 .calendar-pass summary{cursor:pointer}
@@ -42,7 +40,7 @@ input:autofill,input:-webkit-autofill{-webkit-text-fill-color:#f0f3f6;box-shadow
 .daily-checkin h2:focus{outline:none}
 .checkin-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .checkin-scale button{min-width:0;padding:9px 0}
-.checkin-scale button[aria-pressed=true]:not(:disabled){background:var(--blue);color:#152030}
+.checkin-scale button[aria-pressed=true]:not(:disabled){background:var(--blue);color:var(--pc-on)}
 .start15{display:block;color:var(--ink);background:var(--sub);padding:15px;border:1px solid var(--blue);border-radius:10px;text-decoration:none;margin-bottom:24px}
 .start15 b{font-size:18px;color:var(--blue)}.start15 span{display:block;line-height:1.45;margin-top:5px}
 .lost15{display:inline-block;color:var(--blue);padding:14px 6px;min-height:44px}
