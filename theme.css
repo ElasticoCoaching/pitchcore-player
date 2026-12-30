@@ -51,3 +51,10 @@ main>.pc-theme {float:right}
   html body .app .side > .row > div:first-child {flex:1 1 100px;width:auto;max-width:none}
   html body .side button.pc-theme {width:38px;height:38px}
 }
+
+/* Login i Coach og Player følger temaet før første visning. */
+.pc-login-mark img { display:block; width:100%; height:auto }
+[data-elastico-theme="light"] .pc-login-mark .pc-logo-dark,
+html:not([data-elastico-theme="light"]) .pc-login-mark .pc-logo-light { display:none }
+#elastico-auth-gate .pc-login-mark { width:min(100%,clamp(128px,29vh,192px)); margin:0 auto }
+#player-app main>.pc-login-mark { width:min(calc(100% - 92px),clamp(96px,100vh - 573px,176px)); margin:0 auto 8px }
